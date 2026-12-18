@@ -21,6 +21,7 @@ public sealed partial class TunerViewModel : ObservableObject
     private readonly IPermissionService _permissions;
     private readonly IDispatcher _dispatcher;
     private readonly PitchSmoother _smoother = new();
+    private IReadOnlyList<StringButtonViewModel> _pegs = [];
     private int _selectedStringIndex;
 
     public TunerViewModel(
@@ -52,7 +53,11 @@ public sealed partial class TunerViewModel : ObservableObject
 
     public ConcertPitchViewModel ConcertPitch { get; }
 
-    public ObservableCollection<StringButtonViewModel> StringButtons { get; } = [];
+    /// <summary>Pegs on the left of the headstock, top to bottom.</summary>
+    public ObservableCollection<StringButtonViewModel> LeftPegs { get; } = [];
+
+    /// <summary>Pegs on the right of the headstock, top to bottom.</summary>
+    public ObservableCollection<StringButtonViewModel> RightPegs { get; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<TuningPreset> Tunings { get; private set; }
@@ -78,13 +83,13 @@ public sealed partial class TunerViewModel : ObservableObject
     public partial string NoteText { get; private set; } = "—";
 
     [ObservableProperty]
-    public partial string StringText { get; private set; } = "ZAGRAJ DOWOLNĄ STRUNĘ";
+    public partial string StringText { get; private set; } = "Zagraj dowolną strunę";
 
     [ObservableProperty]
-    public partial string FrequencyText { get; private set; } = "0.00 Hz";
+    public partial string FrequencyText { get; private set; } = "— Hz";
 
     [ObservableProperty]
-    public partial string CentsText { get; private set; } = "0 cent";
+    public partial string CentsText { get; private set; } = "0 centów";
 
     [ObservableProperty]
     public partial string StatusText { get; private set; } = IdleStatus;
@@ -92,21 +97,21 @@ public sealed partial class TunerViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsInTune { get; private set; }
 
-    /// <summary>Needle position from -1 (50 cents flat) to +1 (50 cents sharp).</summary>
+    /// <summary>Deviation shown on the gauge, limited to ±50 cents.</summary>
     [ObservableProperty]
-    public partial double NeedleOffset { get; private set; }
+    public partial double Cents { get; private set; }
 
     public string TuningDescription => NoteFormatter.Describe(SelectedTuning);
 
-    public string LiveText => IsListening ? "● LIVE" : "● OFFLINE";
+    public string LiveText => IsListening ? "Na żywo" : "Wyłączony";
 
-    public string StartButtonText => IsListening ? "ZATRZYMAJ STROJENIE" : "ROZPOCZNIJ STROJENIE";
+    public string StartButtonText => IsListening ? "Zatrzymaj strojenie" : "Rozpocznij strojenie";
 
     public bool ShowStringButtons => !IsChromatic;
 
     public bool CanChooseTuning => !IsChromatic;
 
-    private static string IdleStatus => "OCZEKIWANIE NA DŹWIĘK";
+    private static string IdleStatus => "Czekam na dźwięk";
 
     [RelayCommand]
     private async Task ToggleListeningAsync()
@@ -134,7 +139,7 @@ public sealed partial class TunerViewModel : ObservableObject
         }
 
         IsListening = true;
-        StatusText = "NASŁUCHIWANIE…";
+        StatusText = "Słucham…";
     }
 
     /// <summary>Stops listening and silences the reference tone; safe to call when idle.</summary>
@@ -172,7 +177,7 @@ public sealed partial class TunerViewModel : ObservableObject
     }
 
     partial void OnIsChromaticChanged(bool value) =>
-        StringText = value ? "WYKRYWANIE DOWOLNEJ NUTY" : "ZAGRAJ DOWOLNĄ STRUNĘ";
+        StringText = value ? "Wykrywam dowolną nutę" : "Zagraj dowolną strunę";
 
     private async Task StopListeningAsync()
     {
@@ -180,6 +185,8 @@ public sealed partial class TunerViewModel : ObservableObject
         IsListening = false;
         _smoother.Reset();
         StatusText = IdleStatus;
+        Cents = 0;
+        IsInTune = false;
     }
 
     private void SetMode(bool manual)
@@ -210,40 +217,52 @@ public sealed partial class TunerViewModel : ObservableObject
             var target = SelectedString;
             result = TuningAnalyzer.AnalyzeAgainst(frequencyHz, target, pitch);
             NoteText = target.Name;
-            StringText = $"STRUNA {NoteFormatter.WithSubscript(target)} · CEL {target.FrequencyHz(pitch):F2} Hz";
+            StringText = $"Struna {NoteFormatter.WithSubscript(target)} · cel {target.FrequencyHz(pitch):F2} Hz";
         }
         else
         {
             result = TuningAnalyzer.Analyze(frequencyHz, SelectedTuning, pitch);
             NoteText = result.Note.Name;
-            StringText = IsChromatic ? $"TRYB CHROMATYCZNY · OKTAWA {result.Note.Octave}"
-                : result.MatchedString is { } matched ? $"STRUNA {NoteFormatter.WithSubscript(matched)}"
-                : "NAJBLIŻSZA NUTA";
+            StringText = IsChromatic ? $"Tryb chromatyczny · oktawa {result.Note.Octave}"
+                : result.MatchedString is { } matched ? $"Struna {NoteFormatter.WithSubscript(matched)}"
+                : "Najbliższa nuta";
         }
 
         FrequencyText = $"{frequencyHz:F2} Hz";
-        CentsText = $"{result.Cents:+0.0;-0.0;0.0} cent";
+        CentsText = $"{result.Cents:+0.0;-0.0;0.0} centów";
         IsInTune = result.State == TuningState.InTune;
         StatusText = result.State switch
         {
-            TuningState.InTune => "IDEALNIE NASTROJONA",
-            TuningState.TooLow => "ZA NISKO – DOKRĘĆ",
-            _ => "ZA WYSOKO – POLUZUJ",
+            TuningState.InTune => "Idealnie nastrojona",
+            TuningState.TooLow => "Za nisko – dokręć",
+            _ => "Za wysoko – poluzuj",
         };
-        NeedleOffset = Math.Clamp(result.Cents, -MeterRangeCents, MeterRangeCents) / MeterRangeCents;
+        Cents = Math.Clamp(result.Cents, -MeterRangeCents, MeterRangeCents);
     }
 
     private void RebuildStringButtons()
     {
-        StringButtons.Clear();
-        for (var i = 0; i < SelectedTuning.Strings.Count; i++)
-            StringButtons.Add(new StringButtonViewModel(i, SelectedTuning.Strings[i], SelectString));
+        var pegs = SelectedTuning.Strings
+            .Select((note, index) => new StringButtonViewModel(index, note, SelectString))
+            .ToList();
+        _pegs = pegs;
+
+        // Like a 3+3 headstock: the lowest strings sit on the left, with the lowest at the bottom.
+        var half = (pegs.Count + 1) / 2;
+        Fill(LeftPegs, pegs.Take(half).Reverse());
+        Fill(RightPegs, pegs.Skip(half));
         RefreshActiveString();
+    }
+
+    private static void Fill(ObservableCollection<StringButtonViewModel> target, IEnumerable<StringButtonViewModel> items)
+    {
+        target.Clear();
+        foreach (var item in items) target.Add(item);
     }
 
     private void RefreshActiveString()
     {
-        foreach (var button in StringButtons)
-            button.IsActive = IsManualMode && button.Index == _selectedStringIndex;
+        foreach (var peg in _pegs)
+            peg.IsActive = IsManualMode && peg.Index == _selectedStringIndex;
     }
 }

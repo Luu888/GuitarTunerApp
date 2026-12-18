@@ -3,49 +3,105 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:GuitarTuner.Mobile.ViewModels"
              xmlns:views="clr-namespace:GuitarTuner.Mobile.Views"
+             xmlns:controls="clr-namespace:GuitarTuner.Mobile.Controls"
              x:Class="GuitarTuner.Mobile.Views.FretboardPage"
              x:DataType="vm:FretboardViewModel"
              Title="Gryf">
   <ContentPage.Resources>
-    <DataTemplate x:Key="FretNumberTemplate" x:DataType="vm:FretboardItem">
+    <DataTemplate x:Key="FretNumberTemplate" x:DataType="vm:FretNumberItem">
       <Label Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Text="{Binding Text}"
-             TextColor="{StaticResource TextMuted}" FontSize="11"
-             HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+             FontFamily="BodyMedium" FontSize="12" TextColor="{StaticResource TextSubtle}"
+             HorizontalTextAlignment="Center" VerticalTextAlignment="Center" Margin="0,0,0,6">
+        <Label.Triggers>
+          <DataTrigger TargetType="Label" Binding="{Binding HasInlay}" Value="True">
+            <Setter Property="TextColor" Value="{StaticResource Accent}" />
+          </DataTrigger>
+        </Label.Triggers>
+      </Label>
     </DataTemplate>
-    <DataTemplate x:Key="StringNameTemplate" x:DataType="vm:FretboardItem">
-      <Label Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Text="{Binding Text}"
-             TextColor="{StaticResource Accent}" FontAttributes="Bold"
-             HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
-    </DataTemplate>
-    <DataTemplate x:Key="NoteTemplate" x:DataType="vm:FretboardItem">
-      <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
-              BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource FretStroke}" StrokeThickness="1">
-        <Label Text="{Binding Text}" TextColor="{StaticResource TextPrimary}" FontSize="10"
-               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+
+    <DataTemplate x:Key="StringHeadTemplate" x:DataType="vm:StringHeadItem">
+      <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" StrokeThickness="0"
+              BackgroundColor="Transparent" Padding="6,0">
+        <Border.GestureRecognizers>
+          <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+        </Border.GestureRecognizers>
+        <HorizontalStackLayout Spacing="4" VerticalOptions="Center" HorizontalOptions="End">
+          <Label Text="○" FontSize="15" TextColor="{StaticResource TextSubtle}" VerticalOptions="Center">
+            <Label.Triggers>
+              <DataTrigger TargetType="Label" Binding="{Binding IsOpen}" Value="True">
+                <Setter Property="TextColor" Value="{StaticResource Glow}" />
+              </DataTrigger>
+            </Label.Triggers>
+          </Label>
+          <Label Text="{Binding Text}" Style="{StaticResource DisplayLabel}" FontSize="19" VerticalOptions="Center" />
+        </HorizontalStackLayout>
       </Border>
     </DataTemplate>
-    <DataTemplate x:Key="RootNoteTemplate" x:DataType="vm:FretboardItem">
-      <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
-              BackgroundColor="{StaticResource RootNoteBackground}" Stroke="{StaticResource FretStroke}" StrokeThickness="1">
-        <Label Text="{Binding Text}" TextColor="{StaticResource Accent}" FontSize="10"
-               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
-      </Border>
+
+    <DataTemplate x:Key="CellTemplate" x:DataType="vm:FretCellItem">
+      <Grid Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" HeightRequest="46">
+        <Grid.GestureRecognizers>
+          <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+        </Grid.GestureRecognizers>
+        <BoxView Color="{StaticResource StringMetal}" HeightRequest="{Binding StringThickness}"
+                 VerticalOptions="Center" Opacity="0.85" />
+        <BoxView Color="{StaticResource FretWire}" WidthRequest="2.5" HorizontalOptions="End" />
+        <Border WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17" StrokeThickness="2"
+                Stroke="{StaticResource Glow}" BackgroundColor="{StaticResource Accent}" Scale="0"
+                HorizontalOptions="Center" VerticalOptions="Center">
+          <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+              <DataTrigger.EnterActions>
+                <controls:ScaleTriggerAction Scale="1" Duration="260" />
+              </DataTrigger.EnterActions>
+              <DataTrigger.ExitActions>
+                <controls:ScaleTriggerAction Scale="0" Duration="140" Spring="False" />
+              </DataTrigger.ExitActions>
+            </DataTrigger>
+          </Border.Triggers>
+          <Label Text="{Binding Text}" FontFamily="BodySemibold" FontSize="12" TextColor="{StaticResource OnAccent}"
+                 HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+      </Grid>
     </DataTemplate>
+
     <views:FretboardItemTemplateSelector x:Key="ItemSelector"
         FretNumber="{StaticResource FretNumberTemplate}"
-        StringName="{StaticResource StringNameTemplate}"
-        Note="{StaticResource NoteTemplate}"
-        RootNote="{StaticResource RootNoteTemplate}" />
+        StringHead="{StaticResource StringHeadTemplate}"
+        Cell="{StaticResource CellTemplate}" />
   </ContentPage.Resources>
 
-  <ScrollView Orientation="Both">
-    <VerticalStackLayout Padding="18" Spacing="14">
-      <Label Text="GRYF GITARY" Style="{StaticResource PageTitle}" />
-      <Label Text="Standard E · 6 strun · progi 1–13" Style="{StaticResource Hint}" />
-      <Grid x:Name="Board" RowSpacing="3" ColumnSpacing="3"
-            BindableLayout.ItemsSource="{Binding Items}"
-            BindableLayout.ItemTemplateSelector="{StaticResource ItemSelector}" />
-      <Label Text="Wyróżnione pola oznaczają dźwięki C." Style="{StaticResource Hint}" />
+  <ScrollView>
+    <VerticalStackLayout Padding="18,30" Spacing="18">
+      <Label Text="Gryf" Style="{StaticResource PageTitle}" FontFamily="DisplayItalic" />
+
+      <Border Style="{StaticResource Panel}">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="{Binding ChordName}" x:Name="ChordLabel" Style="{StaticResource DisplayLabel}"
+                 FontSize="72" TextColor="{StaticResource Glow}" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding ChordNotes}" FontFamily="BodyMedium" FontSize="16"
+                 TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding ChordAlternatives}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding Hint}" Style="{StaticResource Hint}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="0,10,0,6">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="{StaticResource WoodLight}" Offset="0" />
+            <GradientStop Color="{StaticResource WoodDark}" Offset="1" />
+          </LinearGradientBrush>
+        </Border.Background>
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+          <Grid x:Name="Board" Padding="0,0,8,0"
+                BindableLayout.ItemsSource="{Binding Items}"
+                BindableLayout.ItemTemplateSelector="{StaticResource ItemSelector}" />
+        </ScrollView>
+      </Border>
+
+      <Button Text="Wyczyść gryf" Command="{Binding ClearCommand}" Style="{StaticResource SecondaryButton}" />
     </VerticalStackLayout>
   </ScrollView>
 </ContentPage>

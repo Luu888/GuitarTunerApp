@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-  <Color x:Key="PageBackground">#101318</Color>
-  <Color x:Key="Surface">#1A2029</Color>
-  <Color x:Key="SurfaceRaised">#29313D</Color>
-  <Color x:Key="SurfaceAccent">#332316</Color>
-  <Color x:Key="BadgeBackground">#3A2412</Color>
+  <!-- Warm walnut-and-brass palette: an amp panel lit by valves. -->
+  <Color x:Key="PageBackground">#120E0B</Color>
+  <Color x:Key="Surface">#1D1712</Color>
+  <Color x:Key="SurfaceRaised">#2B2219</Color>
+  <Color x:Key="SurfaceAccent">#33210F</Color>
   <Color x:Key="Accent">#FF941F</Color>
-  <Color x:Key="OnAccent">#17100A</Color>
-  <Color x:Key="Warning">#E6A15B</Color>
-  <Color x:Key="TextPrimary">#FFFFFF</Color>
-  <Color x:Key="TextSecondary">#C4CBD4</Color>
-  <Color x:Key="TextMuted">#929BA8</Color>
-  <Color x:Key="TextSubtle">#687382</Color>
-  <Color x:Key="DiagramCell">#202833</Color>
-  <Color x:Key="DiagramStroke">#526071</Color>
-  <Color x:Key="FretStroke">#34404E</Color>
-  <Color x:Key="RootNoteBackground">#28543F</Color>
+  <Color x:Key="Glow">#FFC36B</Color>
+  <Color x:Key="OnAccent">#1A1008</Color>
+  <Color x:Key="Ember">#E0533A</Color>
+  <Color x:Key="TextPrimary">#F3EAD8</Color>
+  <Color x:Key="TextSecondary">#CFC3AE</Color>
+  <Color x:Key="TextMuted">#A09280</Color>
+  <Color x:Key="TextSubtle">#6F6354</Color>
+  <Color x:Key="TabBar">#171210</Color>
+
+  <Color x:Key="WoodDark">#24150C</Color>
+  <Color x:Key="WoodLight">#3A2415</Color>
+  <Color x:Key="FretWire">#BDB5A6</Color>
+  <Color x:Key="StringMetal">#D8CDB8</Color>
+
+  <Color x:Key="DiagramCell">#241B14</Color>
+  <Color x:Key="DiagramStroke">#5A4A3A</Color>
 </ResourceDictionary>

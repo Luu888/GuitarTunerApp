@@ -12,7 +12,16 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("DMSerifDisplay-Regular.ttf", "Display");
+                fonts.AddFont("DMSerifDisplay-Italic.ttf", "DisplayItalic");
+                fonts.AddFont("IBMPlexSans-Regular.ttf", "Body");
+                fonts.AddFont("IBMPlexSans-Medium.ttf", "BodyMedium");
+                fonts.AddFont("IBMPlexSans-SemiBold.ttf", "BodySemibold");
+            });
 
         builder.Services
             .AddCoreServices()

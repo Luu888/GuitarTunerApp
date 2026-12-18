@@ -7,28 +7,28 @@
              x:DataType="vm:SettingsViewModel"
              Title="Ustawienia">
   <ScrollView>
-    <VerticalStackLayout Padding="22" Spacing="16">
-      <Label Text="USTAWIENIA" Style="{StaticResource PageTitle}" />
-      <Label Text="Kalibracja i własne presety strojenia." Style="{StaticResource Hint}" />
+    <VerticalStackLayout Padding="22,30" Spacing="18">
+      <Label Text="Ustawienia" Style="{StaticResource PageTitle}" FontFamily="DisplayItalic" />
+      <Label Text="Kalibracja kamertonu i własne stroje." Style="{StaticResource Hint}" />
 
       <Border Style="{StaticResource Panel}">
-        <VerticalStackLayout Spacing="10">
-          <Label Text="KALIBRACJA A4" Style="{StaticResource PanelTitle}" />
+        <VerticalStackLayout Spacing="8">
+          <Label Text="Kamerton" Style="{StaticResource PanelTitle}" />
           <views:ConcertPitchView BindingContext="{Binding ConcertPitch}" />
         </VerticalStackLayout>
       </Border>
 
       <Border Style="{StaticResource Panel}">
         <VerticalStackLayout Spacing="10">
-          <Label Text="WŁASNY STRÓJ" Style="{StaticResource PanelTitle}" />
+          <Label Text="Własny strój" Style="{StaticResource PanelTitle}" />
           <Entry Placeholder="Nazwa, np. Mój Drop" Text="{Binding PresetName}" Style="{StaticResource InputField}" />
           <Entry Placeholder="E2,A2,D3,G3,B3,E4" Text="{Binding PresetNotes}" Style="{StaticResource InputField}" />
           <Label Text="Wpisz nuty od najgrubszej do najcieńszej, np. D2,A2,D3,G3,B3,E4. Obsługiwane: A–G, # lub b, oktawa 0–8."
                  Style="{StaticResource Hint}" />
-          <Button Text="ZAPISZ WŁASNY STRÓJ" Command="{Binding SaveTuningCommand}" Style="{StaticResource PrimaryButton}" />
+          <Button Text="Zapisz strój" Command="{Binding SaveTuningCommand}" Style="{StaticResource PrimaryButton}" />
         </VerticalStackLayout>
       </Border>
-      <Label Text="Ustawienia są zapisywane lokalnie na urządzeniu." Style="{StaticResource Hint}" />
+      <Label Text="Ustawienia są zapisywane lokalnie na urządzeniu." Style="{StaticResource Footnote}" />
     </VerticalStackLayout>
   </ScrollView>
 </ContentPage>

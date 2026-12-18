@@ -5,10 +5,8 @@ namespace GuitarTuner.Mobile.Views;
 
 public partial class TunerPage : ContentPage
 {
-    private const uint NeedleAnimationMs = 85;
-    private const double NeedleEdgePadding = 5;
-
     private readonly TunerViewModel _viewModel;
+    private bool _introPlayed;
 
     public TunerPage(TunerViewModel viewModel)
     {
@@ -17,18 +15,50 @@ public partial class TunerPage : ContentPage
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_introPlayed) return;
+
+        // One orchestrated moment: the needle swings across the dial when the tuner first opens.
+        _introPlayed = true;
+        await Task.Delay(250);
+        await Gauge.PlaySweepAsync();
+    }
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         _viewModel.StopCommand.Execute(null);
     }
 
-    // Moving the needle depends on the rendered width of the meter, so it stays in the view.
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(TunerViewModel.NeedleOffset)) return;
+        switch (e.PropertyName)
+        {
+            case nameof(TunerViewModel.NoteText):
+                _ = BumpNoteAsync();
+                break;
+            case nameof(TunerViewModel.IsListening):
+                UpdateLiveDot();
+                break;
+        }
+    }
 
-        var travel = Math.Max(0, (MeterGrid.Width / 2) - NeedleEdgePadding);
-        _ = Needle.TranslateToAsync(_viewModel.NeedleOffset * travel, 0, NeedleAnimationMs, Easing.CubicOut);
+    private async Task BumpNoteAsync()
+    {
+        NoteLabel.AbortAnimation("ScaleTo");
+        NoteLabel.Scale = 0.88;
+        await NoteLabel.ScaleToAsync(1, 260, Easing.SpringOut);
+    }
+
+    private void UpdateLiveDot()
+    {
+        LiveDot.AbortAnimation("Breathe");
+        LiveDot.Opacity = 1;
+        if (!_viewModel.IsListening) return;
+
+        new Animation(v => LiveDot.Opacity = v, 1, 0.25, Easing.SinInOut)
+            .Commit(LiveDot, "Breathe", 16, 900, repeat: () => _viewModel.IsListening);
     }
 }

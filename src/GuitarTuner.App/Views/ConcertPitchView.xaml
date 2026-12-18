@@ -4,8 +4,8 @@
              xmlns:vm="clr-namespace:GuitarTuner.Mobile.ViewModels"
              x:Class="GuitarTuner.Mobile.Views.ConcertPitchView"
              x:DataType="vm:ConcertPitchViewModel">
-  <VerticalStackLayout Spacing="8">
-    <Label Text="{Binding Label}" TextColor="{StaticResource Accent}" FontSize="18" FontAttributes="Bold" />
+  <VerticalStackLayout Spacing="6">
+    <Label Text="{Binding Label}" Style="{StaticResource DisplayLabel}" TextColor="{StaticResource Accent}" FontSize="24" />
     <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Hz}" />
     <Label Text="Standardowo 440 Hz. Zakres 430–450 Hz." Style="{StaticResource Footnote}" />
   </VerticalStackLayout>
