@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GuitarTuner.Mobile.ViewModels"
+             xmlns:views="clr-namespace:GuitarTuner.Mobile.Views"
+             xmlns:domain="clr-namespace:GuitarTuner.Core.Domain;assembly=GuitarTuner.Core"
+             x:Class="GuitarTuner.Mobile.Views.TunerPage"
+             x:DataType="vm:TunerViewModel">
+  <ContentPage.Resources>
+    <Style x:Key="MeterSegment" TargetType="BoxView">
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style x:Key="StringButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="0,12" />
+      <Setter Property="FlexLayout.Grow" Value="1" />
+      <Setter Property="Margin" Value="3.5,0" />
+    </Style>
+  </ContentPage.Resources>
+
+  <ScrollView>
+    <VerticalStackLayout Padding="22,34" Spacing="22">
+      <Grid ColumnDefinitions="*,Auto">
+        <VerticalStackLayout Spacing="3">
+          <Label Text="GUITAR TUNER" TextColor="{StaticResource TextPrimary}" FontSize="22" FontAttributes="Bold" CharacterSpacing="2" />
+          <Label Text="PRECYZYJNY STROIK GITAROWY" TextColor="{StaticResource TextMuted}" FontSize="10" CharacterSpacing="1.5" />
+        </VerticalStackLayout>
+        <Border Grid.Column="1" BackgroundColor="{StaticResource BadgeBackground}" StrokeThickness="0" Padding="12,7" StrokeShape="RoundRectangle 20">
+          <Label Text="{Binding LiveText}" TextColor="{StaticResource Accent}" FontSize="11" FontAttributes="Bold" />
+        </Border>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+        <Button Text="AUTOMATYCZNY" Command="{Binding SelectAutoModeCommand}" Style="{StaticResource SegmentButton}">
+          <Button.Triggers>
+            <DataTrigger TargetType="Button" Binding="{Binding IsManualMode}" Value="False">
+              <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+              <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+            </DataTrigger>
+          </Button.Triggers>
+        </Button>
+        <Button Grid.Column="1" Text="RĘCZNY" Command="{Binding SelectManualModeCommand}" Style="{StaticResource SegmentButton}">
+          <Button.Triggers>
+            <DataTrigger TargetType="Button" Binding="{Binding IsManualMode}" Value="True">
+              <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+              <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+            </DataTrigger>
+          </Button.Triggers>
+        </Button>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <Label Text="TRYB CHROMATYCZNY" TextColor="{StaticResource TextSecondary}" FontSize="12" VerticalTextAlignment="Center" />
+        <Switch Grid.Column="1" IsToggled="{Binding IsChromatic}" />
+      </Grid>
+
+      <VerticalStackLayout Spacing="7">
+        <Label Text="STRÓJ GITARY" Style="{StaticResource Caption}" />
+        <Picker Title="Wybierz strój"
+                ItemsSource="{Binding Tunings}"
+                ItemDisplayBinding="{Binding Name, x:DataType=domain:TuningPreset}"
+                SelectedItem="{Binding SelectedTuning}"
+                IsEnabled="{Binding CanChooseTuning}" />
+        <Label Text="{Binding TuningDescription}" Style="{StaticResource Footnote}" />
+      </VerticalStackLayout>
+
+      <Border Style="{StaticResource Panel}" Padding="18,22" StrokeShape="RoundRectangle 24">
+        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+          <Label Text="{Binding NoteText}" TextColor="{StaticResource TextPrimary}" FontSize="76" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding StringText}" Style="{StaticResource Hint}" CharacterSpacing="1.5" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding FrequencyText}" TextColor="{StaticResource TextPrimary}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+          <Grid ColumnDefinitions="*,Auto,*" Margin="0,18,0,0">
+            <Label Text="♭ ZA NISKO" TextColor="{StaticResource Warning}" FontSize="10" HorizontalTextAlignment="Start" />
+            <Label Grid.Column="1" Text="0" TextColor="{StaticResource Accent}" FontSize="11" FontAttributes="Bold" />
+            <Label Grid.Column="2" Text="ZA WYSOKO ♯" TextColor="{StaticResource Warning}" FontSize="10" HorizontalTextAlignment="End" />
+          </Grid>
+          <Grid x:Name="MeterGrid" HeightRequest="18" ColumnSpacing="3"
+                ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*">
+            <BoxView Grid.Column="0" Color="#E6A15B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="1" Color="#E6A15B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="2" Color="#D08B55" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="3" Color="#D08B55" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="4" Color="#B77A58" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="5" Color="#B77A58" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="6" Color="#6B806B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="7" Color="#6B806B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="8" Color="#FF941F" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="9" Color="#FF941F" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="10" Color="#FF941F" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="11" Color="#FF941F" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="12" Color="#6B806B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="13" Color="#6B806B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="14" Color="#B77A58" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="15" Color="#B77A58" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="16" Color="#D08B55" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="17" Color="#D08B55" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="18" Color="#E6A15B" Style="{StaticResource MeterSegment}" />
+            <BoxView Grid.Column="19" Color="#E6A15B" Style="{StaticResource MeterSegment}" />
+            <BoxView x:Name="Needle" Grid.Column="0" Grid.ColumnSpan="20" WidthRequest="3"
+                     HorizontalOptions="Center" Color="White" CornerRadius="3" />
+          </Grid>
+          <Label Text="{Binding CentsText}" Style="{StaticResource Hint}" FontSize="13" HorizontalTextAlignment="Center" />
+          <Label Text="{Binding StatusText}" Style="{StaticResource Hint}" FontAttributes="Bold" HorizontalTextAlignment="Center">
+            <Label.Triggers>
+              <DataTrigger TargetType="Label" Binding="{Binding IsInTune}" Value="True">
+                <Setter Property="TextColor" Value="{StaticResource Accent}" />
+              </DataTrigger>
+            </Label.Triggers>
+          </Label>
+        </VerticalStackLayout>
+      </Border>
+
+      <VerticalStackLayout Spacing="12" IsVisible="{Binding ShowStringButtons}">
+        <Label Text="WYBIERZ STRUNĘ" Style="{StaticResource Caption}" />
+        <FlexLayout BindableLayout.ItemsSource="{Binding StringButtons}" Wrap="NoWrap" JustifyContent="SpaceBetween">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="vm:StringButtonViewModel">
+              <Button Text="{Binding Label}"
+                      Command="{Binding SelectCommand}"
+                      Style="{StaticResource StringButton}">
+                <Button.Triggers>
+                  <DataTrigger TargetType="Button" Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                    <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                  </DataTrigger>
+                </Button.Triggers>
+              </Button>
+            </DataTemplate>
+          </BindableLayout.ItemTemplate>
+        </FlexLayout>
+      </VerticalStackLayout>
+
+      <VerticalStackLayout Spacing="8">
+        <Label Text="KALIBRACJA REFERENCJI" Style="{StaticResource Caption}" />
+        <views:ConcertPitchView BindingContext="{Binding ConcertPitch}" />
+      </VerticalStackLayout>
+
+      <Button Text="▶ ODTWÓRZ DŹWIĘK WYBRANEJ STRUNY" Command="{Binding PlayReferenceCommand}"
+              BackgroundColor="{StaticResource SurfaceAccent}" TextColor="{StaticResource Accent}"
+              CornerRadius="14" HeightRequest="48" FontAttributes="Bold" FontSize="11" />
+      <Button Text="{Binding StartButtonText}" Command="{Binding ToggleListeningCommand}"
+              Style="{StaticResource PrimaryButton}" CornerRadius="15" HeightRequest="58">
+        <Button.Triggers>
+          <DataTrigger TargetType="Button" Binding="{Binding IsListening}" Value="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
+            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+          </DataTrigger>
+        </Button.Triggers>
+      </Button>
+      <Label Text="Dla najlepszego wyniku graj pojedynczą strunę i wycisz pozostałe."
+             Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

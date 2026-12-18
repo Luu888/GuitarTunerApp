@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:GuitarTuner.Mobile.Views"
+       x:Class="GuitarTuner.Mobile.AppShell">
+  <TabBar>
+    <ShellContent Title="Stroik" ContentTemplate="{DataTemplate views:TunerPage}" />
+    <ShellContent Title="Metronom" ContentTemplate="{DataTemplate views:MetronomePage}" />
+    <ShellContent Title="Akordy" ContentTemplate="{DataTemplate views:ChordsPage}" />
+    <ShellContent Title="Gryf" ContentTemplate="{DataTemplate views:FretboardPage}" />
+    <ShellContent Title="Ustawienia" ContentTemplate="{DataTemplate views:SettingsPage}" />
+  </TabBar>
+</Shell>

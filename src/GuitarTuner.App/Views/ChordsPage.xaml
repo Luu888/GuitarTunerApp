@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GuitarTuner.Mobile.ViewModels"
+             xmlns:domain="clr-namespace:GuitarTuner.Core.Domain;assembly=GuitarTuner.Core"
+             x:Class="GuitarTuner.Mobile.Views.ChordsPage"
+             x:DataType="vm:ChordsViewModel"
+             Title="Akordy">
+  <ScrollView>
+    <VerticalStackLayout Padding="22" Spacing="16">
+      <Label Text="BIBLIOTEKA AKORDÓW" Style="{StaticResource PageTitle}" />
+      <Label Text="Wybierz akord, aby zobaczyć diagram chwytu." Style="{StaticResource Hint}" />
+      <Picker ItemsSource="{Binding Chords}"
+              ItemDisplayBinding="{Binding Name, x:DataType=domain:Chord}"
+              SelectedItem="{Binding SelectedChord}" />
+
+      <Border Style="{StaticResource Panel}">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="{Binding SelectedChord.Name}" TextColor="{StaticResource TextPrimary}" FontSize="28" FontAttributes="Bold" />
+          <Label Text="{Binding SelectedChord.Notes}" Style="{StaticResource Hint}" />
+
+          <Grid RowDefinitions="Auto,*" HeightRequest="230" RowSpacing="5">
+            <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="5"
+                  BindableLayout.ItemsSource="{Binding Markers}">
+              <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChordMarker">
+                  <Label Grid.Column="{Binding Column}" Text="{Binding Symbol}" FontSize="22"
+                         TextColor="{StaticResource Accent}"
+                         HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                    <Label.Triggers>
+                      <DataTrigger TargetType="Label" Binding="{Binding IsMuted}" Value="True">
+                        <Setter Property="TextColor" Value="Orange" />
+                      </DataTrigger>
+                    </Label.Triggers>
+                  </Label>
+                </DataTemplate>
+              </BindableLayout.ItemTemplate>
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="*,*,*,*" RowSpacing="5" ColumnSpacing="5"
+                  BindableLayout.ItemsSource="{Binding FretCells}">
+              <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChordFretCell">
+                  <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
+                          BackgroundColor="{StaticResource DiagramCell}" Stroke="{StaticResource DiagramStroke}"
+                          StrokeThickness="1" StrokeShape="RoundRectangle 4">
+                    <Border.Triggers>
+                      <DataTrigger TargetType="Border" Binding="{Binding IsPressed}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                      </DataTrigger>
+                    </Border.Triggers>
+                  </Border>
+                </DataTemplate>
+              </BindableLayout.ItemTemplate>
+            </Grid>
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+      <Label Text="Struny od lewej: E A D G B e. × – nie graj, ○ – pusta struna." Style="{StaticResource Hint}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

@@ -1,5 +1,11 @@
 <Solution>
-  <Project Path="GuitarTuner.csproj">
-    <Deploy Solution="Debug|*" />
-  </Project>
+  <Folder Name="/src/">
+    <Project Path="src/GuitarTuner.App/GuitarTuner.App.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
+    <Project Path="src/GuitarTuner.Core/GuitarTuner.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GuitarTuner.Core.Tests/GuitarTuner.Core.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GuitarTuner.Mobile.ViewModels"
+             xmlns:views="clr-namespace:GuitarTuner.Mobile.Views"
+             x:Class="GuitarTuner.Mobile.Views.FretboardPage"
+             x:DataType="vm:FretboardViewModel"
+             Title="Gryf">
+  <ContentPage.Resources>
+    <DataTemplate x:Key="FretNumberTemplate" x:DataType="vm:FretboardItem">
+      <Label Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Text="{Binding Text}"
+             TextColor="{StaticResource TextMuted}" FontSize="11"
+             HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+    </DataTemplate>
+    <DataTemplate x:Key="StringNameTemplate" x:DataType="vm:FretboardItem">
+      <Label Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Text="{Binding Text}"
+             TextColor="{StaticResource Accent}" FontAttributes="Bold"
+             HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+    </DataTemplate>
+    <DataTemplate x:Key="NoteTemplate" x:DataType="vm:FretboardItem">
+      <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
+              BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource FretStroke}" StrokeThickness="1">
+        <Label Text="{Binding Text}" TextColor="{StaticResource TextPrimary}" FontSize="10"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="RootNoteTemplate" x:DataType="vm:FretboardItem">
+      <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
+              BackgroundColor="{StaticResource RootNoteBackground}" Stroke="{StaticResource FretStroke}" StrokeThickness="1">
+        <Label Text="{Binding Text}" TextColor="{StaticResource Accent}" FontSize="10"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+      </Border>
+    </DataTemplate>
+    <views:FretboardItemTemplateSelector x:Key="ItemSelector"
+        FretNumber="{StaticResource FretNumberTemplate}"
+        StringName="{StaticResource StringNameTemplate}"
+        Note="{StaticResource NoteTemplate}"
+        RootNote="{StaticResource RootNoteTemplate}" />
+  </ContentPage.Resources>
+
+  <ScrollView Orientation="Both">
+    <VerticalStackLayout Padding="18" Spacing="14">
+      <Label Text="GRYF GITARY" Style="{StaticResource PageTitle}" />
+      <Label Text="Standard E · 6 strun · progi 1–13" Style="{StaticResource Hint}" />
+      <Grid x:Name="Board" RowSpacing="3" ColumnSpacing="3"
+            BindableLayout.ItemsSource="{Binding Items}"
+            BindableLayout.ItemTemplateSelector="{StaticResource ItemSelector}" />
+      <Label Text="Wyróżnione pola oznaczają dźwięki C." Style="{StaticResource Hint}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
