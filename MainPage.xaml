@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GuitarTuner.MainPage"
+             BackgroundColor="#101318" NavigationPage.HasNavigationBar="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="22,34" Spacing="22">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="GUITAR TUNER" TextColor="White" FontSize="22" FontAttributes="Bold" CharacterSpacing="2" />
+                    <Label Text="PRECYZYJNY STROIK GITAROWY" TextColor="#929BA8" FontSize="10" CharacterSpacing="1.5" />
+                </VerticalStackLayout>
+                <Border Grid.Column="1" BackgroundColor="#19382D" StrokeThickness="0" Padding="12,7" StrokeShape="RoundRectangle 20">
+                    <Label x:Name="LiveLabel" Text="● OFFLINE" TextColor="#42D392" FontSize="11" FontAttributes="Bold" />
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="AutoButton" Text="AUTOMATYCZNY" Clicked="OnAutoClicked" BackgroundColor="#42D392" TextColor="#07130E" CornerRadius="12" FontAttributes="Bold" FontSize="12" />
+                <Button x:Name="ManualButton" Grid.Column="1" Text="RĘCZNY" Clicked="OnManualClicked" BackgroundColor="#1A2029" TextColor="#C4CBD4" CornerRadius="12" FontSize="12" />
+            </Grid>
+
+            <VerticalStackLayout Spacing="7">
+                <Label Text="STRÓJ GITARY" TextColor="#929BA8" FontSize="11" CharacterSpacing="1.5" />
+                <Picker x:Name="TuningPicker" Title="Wybierz strój" TextColor="White" TitleColor="#929BA8"
+                        BackgroundColor="#1A2029" SelectedIndexChanged="OnTuningChanged" />
+                <Label x:Name="TuningDescription" Text="E₂ A₂ D₃ G₃ B₃ E₄" TextColor="#687382" FontSize="11" />
+            </VerticalStackLayout>
+
+            <Border BackgroundColor="#1A2029" Stroke="#29313D" StrokeThickness="1" Padding="18,22" StrokeShape="RoundRectangle 24">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label x:Name="NoteLabel" Text="—" TextColor="White" FontSize="76" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    <Label x:Name="StringLabel" Text="ZAGRAJ DOWOLNĄ STRUNĘ" TextColor="#929BA8" FontSize="12" CharacterSpacing="1.5" HorizontalTextAlignment="Center" />
+                    <Label x:Name="FrequencyLabel" Text="0.00 Hz" TextColor="White" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    <Grid ColumnDefinitions="*,Auto,*" Margin="0,18,0,0">
+                        <Label Text="♭ ZA NISKO" TextColor="#E6A15B" FontSize="10" HorizontalTextAlignment="Start" />
+                        <Label Grid.Column="1" Text="0" TextColor="#42D392" FontSize="11" FontAttributes="Bold" />
+                        <Label Grid.Column="2" Text="ZA WYSOKO ♯" TextColor="#E6A15B" FontSize="10" HorizontalTextAlignment="End" />
+                    </Grid>
+                    <Grid x:Name="MeterGrid" HeightRequest="18" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*" ColumnSpacing="3">
+                        <BoxView Grid.Column="0" Color="#E6A15B" CornerRadius="3"/><BoxView Grid.Column="1" Color="#E6A15B" CornerRadius="3"/>
+                        <BoxView Grid.Column="2" Color="#D08B55" CornerRadius="3"/><BoxView Grid.Column="3" Color="#D08B55" CornerRadius="3"/>
+                        <BoxView Grid.Column="4" Color="#B77A58" CornerRadius="3"/><BoxView Grid.Column="5" Color="#B77A58" CornerRadius="3"/>
+                        <BoxView Grid.Column="6" Color="#6B806B" CornerRadius="3"/><BoxView Grid.Column="7" Color="#6B806B" CornerRadius="3"/>
+                        <BoxView Grid.Column="8" Color="#42D392" CornerRadius="3"/><BoxView Grid.Column="9" Color="#42D392" CornerRadius="3"/>
+                        <BoxView Grid.Column="10" Color="#42D392" CornerRadius="3"/><BoxView Grid.Column="11" Color="#42D392" CornerRadius="3"/>
+                        <BoxView Grid.Column="12" Color="#6B806B" CornerRadius="3"/><BoxView Grid.Column="13" Color="#6B806B" CornerRadius="3"/>
+                        <BoxView Grid.Column="14" Color="#B77A58" CornerRadius="3"/><BoxView Grid.Column="15" Color="#B77A58" CornerRadius="3"/>
+                        <BoxView Grid.Column="16" Color="#D08B55" CornerRadius="3"/><BoxView Grid.Column="17" Color="#D08B55" CornerRadius="3"/>
+                        <BoxView Grid.Column="18" Color="#E6A15B" CornerRadius="3"/><BoxView Grid.Column="19" Color="#E6A15B" CornerRadius="3"/>
+                        <BoxView x:Name="Needle" Grid.Column="0" Grid.ColumnSpan="20" WidthRequest="3" HorizontalOptions="Center" Color="White" CornerRadius="3" Opacity="0.98" />
+                    </Grid>
+                    <Label x:Name="CentsLabel" Text="0 cent" TextColor="#929BA8" FontSize="13" HorizontalTextAlignment="Center" />
+                    <Label x:Name="StatusLabel" Text="OCZEKIWANIE NA DŹWIĘK" TextColor="#929BA8" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="12">
+                <Label Text="WYBIERZ STRUNĘ" TextColor="#929BA8" FontSize="11" CharacterSpacing="1.5" />
+                <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="7">
+                    <Button x:Name="StringE2" Text="E₂" Clicked="OnStringClicked" CommandParameter="0" />
+                    <Button x:Name="StringA2" Grid.Column="1" Text="A₂" Clicked="OnStringClicked" CommandParameter="1" />
+                    <Button x:Name="StringD3" Grid.Column="2" Text="D₃" Clicked="OnStringClicked" CommandParameter="2" />
+                    <Button x:Name="StringG3" Grid.Column="3" Text="G₃" Clicked="OnStringClicked" CommandParameter="3" />
+                    <Button x:Name="StringB3" Grid.Column="4" Text="B₃" Clicked="OnStringClicked" CommandParameter="4" />
+                    <Button x:Name="StringE4" Grid.Column="5" Text="E₄" Clicked="OnStringClicked" CommandParameter="5" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="KALIBRACJA REFERENCJI" TextColor="#929BA8" FontSize="11" CharacterSpacing="1" VerticalTextAlignment="Center" />
+                    <Label x:Name="A4Label" Grid.Column="1" Text="A4 = 440 Hz" TextColor="#42D392" FontSize="12" FontAttributes="Bold" />
+                </Grid>
+                <Slider x:Name="A4Slider" Minimum="430" Maximum="450" Value="440" ThumbColor="#42D392" MinimumTrackColor="#42D392" MaximumTrackColor="#29313D" ValueChanged="OnA4Changed" />
+                <Label Text="Zakres kalibracji: 430–450 Hz" TextColor="#687382" FontSize="10" />
+            </VerticalStackLayout>
+
+            <Button x:Name="StartButton" Text="ROZPOCZNIJ STROJENIE" Clicked="OnStartClicked" BackgroundColor="#42D392" TextColor="#07130E" CornerRadius="15" HeightRequest="58" FontAttributes="Bold" />
+            <Label Text="Dla najlepszego wyniku graj pojedynczą strunę i wycisz pozostałe." TextColor="#687382" FontSize="11" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
